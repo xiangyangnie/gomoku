@@ -1,0 +1,89 @@
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  font-family: 'Microsoft YaHei', sans-serif;
+}
+
+.container {
+  text-align: center;
+  background: rgba(255,255,255,0.95);
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  max-width: 100%;
+}
+
+h1 {
+  color: #333;
+  margin-bottom: 15px;
+  font-size: 1.8rem;
+}
+
+#info {
+  margin: 15px 0;
+  font-size: 1.2rem;
+  color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#board {
+  background: #dcb35c;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  max-width: 100%;
+  height: auto;
+}
+
+#winner {
+  margin-top: 15px;
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #764ba2;
+  min-height: 30px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.piece {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin: 0 5px;
+}
+
+.black {
+  background: radial-gradient(circle at 30% 30%, #555, #000);
+}
+
+.white {
+  background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+  border: 1px solid #999;
+}
