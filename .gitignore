@@ -1,0 +1,54 @@
+# 依赖
+node_modules/
+.pnpm/
+vendor/
+
+# 构建输出
+dist/
+build/
+out/
+*.min.js
+*.min.css
+
+# 开发工具
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.lerna
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 测试
+coverage/
+*.lcov
+.nyc_output/
+
+# TypeScript
+*.tsbuildinfo
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+.parcel-cache/
+
+# 锁文件（根据使用的包管理器选择保留一个）
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml

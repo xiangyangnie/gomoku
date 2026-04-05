@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>五子棋</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      font-family: 'Microsoft YaHei', sans-serif;
+    }
+    .container {
+      text-align: center;
+      background: rgba(255,255,255,0.95);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 { color: #333; margin-bottom: 15px; }
+    #info { margin: 15px 0; font-size: 1.2rem; color: #555; }
+    #board {
+      background: #dcb35c;
+      padding: 15px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #winner {
+      margin-top: 15px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #764ba2;
+      min-height: 30px;
+    }
+    button {
+      padding: 10px 25px;
+      font-size: 1rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      margin-left: 15px;
+    }
+    button:hover { transform: translateY(-2px); }
+    .piece { display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: middle; margin: 0 5px; }
+    .black { background: radial-gradient(circle at 30% 30%, #555, #000); }
+    .white { background: radial-gradient(circle at 30% 30%, #fff, #ccc); border: 1px solid #999; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>五子棋</h1>
+    <div id="info">
+      <span id="currentPiece" class="black"></span>
+      <span id="currentText">黑方</span>
+      <button onclick="init()">重新开始</button>
+    </div>
+    <canvas id="board" width="450" height="450"></canvas>
+    <div id="winner"></div>
+  </div>
+  <script>
+    const SIZE = 15;
+    const CELL = 30;
+    const PAD = 15;
+    let board, current, active;
+
+    const canvas = document.getElementById('board');
+    const ctx = canvas.getContext('2d');
+    const currentPiece = document.getElementById('currentPiece');
+    const currentText = document.getElementById('currentText');
+    const winner = document.getElementById('winner');
+
+    // 初始化游戏
+    function init() {
+      board = Array(SIZE).fill(null).map(() => Array(SIZE).fill(null));
+      current = 'black';
+      active = true;
+      winner.textContent = '';
+      updateInfo();
+      draw();
+    }
+
+    // 更新信息
+    function updateInfo() {
+      currentPiece.className = 'piece ' + current;
+      currentText.textContent = current === 'black' ? '黑方' : '白方';
+    }
+
+    // 绘制
+    function draw() {
+      ctx.fillStyle = '#dcb35c';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < SIZE; i++) {
+        ctx.beginPath();
+        ctx.moveTo(PAD, PAD + i * CELL);
+        ctx.lineTo(PAD + (SIZE-1) * CELL, PAD + i * CELL);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(PAD + i * CELL, PAD);
+        ctx.lineTo(PAD + i * CELL, PAD + (SIZE-1) * CELL);
+        ctx.stroke();
+      }
+
+      // 星位
+      ctx.fillStyle = '#000';
+      [[3,3],[11,3],[7,7],[3,11],[11,11]].forEach(([r,c]) => {
+        ctx.beginPath();
+        ctx.arc(PAD + c * CELL, PAD + r * CELL, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 棋子
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (board[r][c]) drawPiece(r, c, board[r][c]);
+        }
+      }
+    }
+
+    // 绘制棋子
+    function drawPiece(r, c, type) {
+      const x = PAD + c * CELL;
+      const y = PAD + r * CELL;
+      const radius = CELL / 2 - 2;
+
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      if (type === 'black') {
+        const g = ctx.createRadialGradient(x-5, y-5, 0, x, y, radius);
+        g.addColorStop(0, '#555');
+        g.addColorStop(1, '#000');
+        ctx.fillStyle = g;
+      } else {
+        const g = ctx.createRadialGradient(x-5, y-5, 0, x, y, radius);
+        g.addColorStop(0, '#fff');
+        g.addColorStop(1, '#ccc');
+        ctx.fillStyle = g;
+        ctx.strokeStyle = '#999';
+        ctx.stroke();
+      }
+      ctx.fill();
+    }
+
+    // 获取点击位置
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const c = Math.round((x - PAD) / CELL);
+      const r = Math.round((y - PAD) / CELL);
+      if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) return { r, c };
+      return null;
+    }
+
+    // 点击处理
+    canvas.onclick = (e) => {
+      if (!active) return;
+      const pos = getPos(e);
+      if (!pos || board[pos.r][pos.c]) return;
+
+      board[pos.r][pos.c] = current;
+      draw();
+
+      if (checkWin(pos.r, pos.c, current)) {
+        winner.textContent = (current === 'black' ? '黑方' : '白方') + '获胜！';
+        active = false;
+        return;
+      }
+
+      if (board.every(row => row.every(c => c))) {
+        winner.textContent = '平局！';
+        active = false;
+        return;
+      }
+
+      current = current === 'black' ? 'white' : 'black';
+      updateInfo();
+    };
+
+    // 检查胜利
+    function checkWin(r, c, type) {
+      const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+      for (const [dr, dc] of dirs) {
+        let count = 1;
+        for (let i = 1; i < 5; i++) {
+          const nr = r + dr * i, nc = c + dc * i;
+          if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE || board[nr][nc] !== type) break;
+          count++;
+        }
+        for (let i = 1; i < 5; i++) {
+          const nr = r - dr * i, nc = c - dc * i;
+          if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE || board[nr][nc] !== type) break;
+          count++;
+        }
+        if (count >= 5) return true;
+      }
+      return false;
+    }
+
+    init();
+  </script>
+</body>
+</html>
