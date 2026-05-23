@@ -5,6 +5,7 @@ const PAD = 15;
 
 // 游戏状态
 let board, current, active, history;
+let gameReady = false;
 
 // DOM 元素
 const canvas = document.getElementById('board');
@@ -13,6 +14,7 @@ const currentPiece = document.getElementById('currentPiece');
 const currentText = document.getElementById('currentText');
 const winner = document.getElementById('winner');
 const undoBtn = document.getElementById('undoBtn');
+const guessResult = document.getElementById('guessResult');
 
 /**
  * 播放音效
@@ -66,13 +68,38 @@ window.addEventListener('resize', resizeBoard);
 function init() {
   board = Array(SIZE).fill(null).map(() => Array(SIZE).fill(null));
   current = 'black';
-  active = true;
+  active = false;
+  gameReady = false;
   history = [];
   winner.textContent = '';
   undoBtn.style.display = 'none';
+  guessResult.textContent = '请选择玩家1猜大或猜小，猜中者执黑先下';
   resizeBoard();
   updateInfo();
   draw();
+}
+
+/**
+ * 猜大小决定先手
+ * @param {'big' | 'small'} guess - 玩家1选择猜大或猜小
+ */
+function chooseGuess(guess) {
+  if (gameReady) return;
+
+  const number = Math.floor(Math.random() * 10) + 1;
+  const actual = number >= 6 ? 'big' : 'small';
+  const player1Wins = guess === actual;
+
+  current = player1Wins ? 'black' : 'white';
+  active = true;
+  gameReady = true;
+  updateInfo();
+
+  const sizeText = actual === 'big' ? '大' : '小';
+  const winnerText = player1Wins
+    ? '玩家1猜中，玩家1执黑先下。'
+    : '玩家1猜错，玩家2执黑先下。';
+  guessResult.textContent = `随机数是 ${number}（${sizeText}），${winnerText}`;
 }
 
 /**
