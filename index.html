@@ -9,6 +9,14 @@
 <body>
   <div class="container">
     <h1>五子棋</h1>
+    <div id="guessGame" class="guess-game">
+      <div class="guess-title">猜大小决定谁执黑先下</div>
+      <div class="guess-actions">
+        <button onclick="chooseGuess('big')">玩家1猜大</button>
+        <button onclick="chooseGuess('small')">玩家1猜小</button>
+      </div>
+      <div id="guessResult" class="guess-result">请选择玩家1的猜测后开始对局</div>
+    </div>
     <div id="info">
       <span id="currentPiece" class="black"></span>
       <span id="currentText">黑方</span>

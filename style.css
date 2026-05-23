@@ -23,6 +23,30 @@ h1 {
   font-size: 1.8rem;
 }
 
+.guess-game {
+  background: #f8f7ff;
+  border: 1px solid #ddd7ff;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.guess-title {
+  color: #4b3c87;
+  font-weight: 600;
+}
+
+.guess-actions {
+  margin-top: 8px;
+}
+
+.guess-result {
+  margin-top: 8px;
+  color: #5b4aa5;
+  font-size: 0.95rem;
+  min-height: 22px;
+}
+
 #info {
   margin: 15px 0;
   font-size: 1.2rem;
